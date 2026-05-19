@@ -1,0 +1,9 @@
+<environment>
+    <object id="wall1" 
+            position="min 495 100 0" 
+            orientation="0 0 0" 
+            shape="cuboid 10 800 50" 
+            material="concrete" 
+            fill-color="128 128 128"
+            opacity="0.8"/>
+</environment>

@@ -1,0 +1,110 @@
+[General]
+network = dronenetwork.simulations.DroneNetwork
+sim-time-limit = 200s
+
+ned-path = .;../src;C:/Users/Arush/Downloads/omnetpp-6.3.0-windows-x86_64/omnetpp-6.3.0/samples/inet4.5/src
+
+# ----------------------------
+# ENVIRONMENT (WALL)
+# ----------------------------
+*.physicalEnvironment.config = xmldoc("environment.xml")
+*.radioMedium.typename = "Ieee80211ScalarRadioMedium"
+*.radioMedium.obstacleLoss.typename = "DielectricObstacleLoss"
+*.radioMedium.backgroundNoise.power = -110dBm
+
+# ----------------------------
+# VISUALS
+# ----------------------------
+*.visualizer.canvasVisualizer.physicalEnvironmentVisualizer.displayObjects = true
+*.visualizer.canvasVisualizer.dataLinkVisualizer.displayLinks = true
+
+# Optional: Keep the simulation visually clean from excessive packet rings
+*.visualizer.*.packetVisualizer.displayPackets = false
+*.visualizer.*.mediumVisualizer.displaySignals = false
+*.visualizer.*.mediumVisualizer.displayTransmissions = false
+
+# ----------------------------
+# WIFI SETUP
+# ----------------------------
+*.**.wlan[0].typename = "Ieee80211Interface"
+
+# Drone = AP (No STA agent needed on the AP)
+*.drone.wlan[0].mgmt.typename = "Ieee80211MgmtAp"
+*.drone.wlan[0].agent.typename = ""
+*.drone.wlan[0].mgmt.ssid = "droneNet"
+
+# Users = STA 
+*.user*.wlan[0].mgmt.typename = "Ieee80211MgmtSta"
+*.user*.wlan[0].agent.typename = "Ieee80211AgentSta"
+*.user*.wlan[0].mgmt.ssid = "droneNet"
+
+# Active Scanning: Forces users to actively find the drone and associate quickly
+*.user*.wlan[0].agent.activeScan = true
+*.user*.wlan[0].agent.channelsToScan = "0"
+*.user*.wlan[0].agent.probeDelay = 0.05s
+*.user*.wlan[0].agent.minChannelTime = 0.1s
+*.user*.wlan[0].agent.maxChannelTime = 0.2s
+*.user*.wlan[0].agent.defaultSsid = "droneNet"
+
+# ----------------------------
+# RADIO POWER & SENSITIVITY
+# ----------------------------
+*.drone.wlan[*].radio.transmitter.power = 200mW
+*.drone.wlan[0].radio.receiver.sensitivity = -110dBm
+*.drone.wlan[0].radio.receiver.receptionThreshold = -110dBm
+
+# Boosted user power and matched sensitivity so the drone can hear their requests
+*.user*.wlan[*].radio.transmitter.power = 20mW
+*.user*.wlan[*].radio.receiver.sensitivity = -110dBm
+*.user*.wlan[*].radio.receiver.receptionThreshold = -110dBm
+
+# ----------------------------
+# MOBILITY
+# ----------------------------
+*.user1.mobility.typename = "StationaryMobility"
+*.user1.mobility.initialX = 200m
+*.user1.mobility.initialY = 500m
+*.user1.mobility.initialZ = 0m
+
+*.user2.mobility.typename = "StationaryMobility"
+*.user2.mobility.initialX = 800m
+*.user2.mobility.initialY = 500m
+*.user2.mobility.initialZ = 0m
+
+# Drone patrol (Box containment to prevent drifting away from network)
+*.drone.mobility.typename = "LinearMobility"
+*.drone.mobility.speed = 20mps
+*.drone.mobility.initialX = 500m
+*.drone.mobility.initialY = 100m
+*.drone.mobility.initialZ = 100m
+*.drone.mobility.angle = 90deg
+*.drone.mobility.constraintAreaMinX = 300m
+*.drone.mobility.constraintAreaMaxX = 700m
+*.drone.mobility.constraintAreaMinY = 200m
+*.drone.mobility.constraintAreaMaxY = 800m
+
+# ----------------------------
+# NETWORK LAYER
+# ----------------------------
+*.configurator.typename = "Ipv4NetworkConfigurator"
+*.configurator.addStaticRoutes = true
+*.configurator.assignDisjunctSubnetAddresses = false
+
+# Eliminate ARP delays (for demo stability)
+*.**.ipv4.arp.typename = "GlobalArp"
+
+# Drone forwards (acts like relay)
+*.drone.hasIpv4 = true
+*.drone.forwarding = true
+
+# ----------------------------
+# APPLICATION (Ping)
+# ----------------------------
+*.user1.numApps = 1
+*.user1.app[0].typename = "PingApp"
+*.user1.app[0].destAddr = "user2"
+*.user1.app[0].startTime = 5s
+*.user1.app[0].sendInterval = 1s
+
+*.user2.numApps = 0
+*.drone.numApps = 0
